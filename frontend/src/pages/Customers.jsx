@@ -166,8 +166,8 @@ const Customers = () => {
     const newErrors = {};
     if (!firstName.trim()) newErrors.firstName = 'First name is required';
     if (initial && !/^[A-Za-z]$/.test(initial)) newErrors.initial = 'Initial must be one letter';
-    if (fatherName && !/^[A-Za-z]+(?:[-'][A-Za-z]+)*$/.test(fatherName.trim())) {
-      newErrors.fatherName = 'Father name must contain only a first name';
+    if (fatherName && !/^[\p{L}\p{M}]+(?:(?:\p{Zs}+|[-'])[\p{L}\p{M}]+)*$/u.test(fatherName.trim())) {
+      newErrors.fatherName = t('invalidRelationName');
     }
     const mErr = validateMobile(mobile);
     if (mErr) newErrors.mobile = mErr;
@@ -574,15 +574,15 @@ const Customers = () => {
           </button>
         </div>
         
-        <div className="ml-auto flex w-full items-center justify-between gap-3 sm:w-auto sm:justify-end">
-          <div className="inline-flex rounded-lg border border-slate-200 bg-white p-1" role="group" aria-label={t('customerSubRole')}>
+        <div className="ml-auto flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center sm:justify-end">
+          <div className="flex w-full min-w-0 rounded-lg border border-slate-200 bg-white p-1 sm:w-auto" role="group" aria-label={t('customerSubRole')}>
             {['vehicle_owner', 'guarantor'].map((type) => (
               <button
                 key={type}
                 type="button"
                 onClick={() => handleCustomerTypeChange(type)}
                 aria-pressed={customerType === type}
-                className={`rounded-md px-3 py-2 text-sm font-medium transition-colors ${
+                className={`min-w-0 flex-1 break-words rounded-md px-2 py-2 text-xs font-medium leading-tight transition-colors sm:px-3 sm:text-sm ${
                   customerType === type
                     ? 'bg-primary-600 text-white shadow-sm'
                     : 'text-slate-600 hover:bg-slate-50'
@@ -595,7 +595,7 @@ const Customers = () => {
           {canCreateCustomers && (
             <button
               onClick={() => { if (showForm) resetForm(); else setShowForm(true); }}
-              className="btn-primary w-auto flex items-center py-2 px-4 shadow-sm h-10"
+              className="btn-primary flex w-full min-w-0 items-center justify-center whitespace-normal break-words px-4 py-2 text-center leading-tight shadow-sm sm:h-10 sm:w-auto"
             >
               {showForm ? <X size={18} className="mr-2" /> : <PlusCircle size={18} className="mr-2" />}
               {showForm ? t('cancel') : t('addCustomer')}

@@ -40,7 +40,7 @@ function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           
-          <Route element={<PrivateRoute />}>
+          <Route element={<PrivateRoute allowedRoles={['admin', 'staff', 'viewer']} />}>
             <Route path="/dashboard" element={<PrivateRoute allowedRoles={['admin', 'staff', 'viewer']} />}>
               <Route index element={<Dashboard />} />
             </Route>
@@ -49,7 +49,7 @@ function App() {
             <Route path="/loans" element={<Loans />} />
             <Route path="/loans/:id/ledger" element={<LoanDue />} />
             <Route path="/profile" element={<Profile />} />
-            <Route path="/change-password" element={<PrivateRoute allowedRoles={['admin', 'staff']} />}>
+            <Route path="/change-password" element={<PrivateRoute allowedRoles={['admin', 'staff', 'viewer']} />}>
               <Route index element={<ChangePassword />} />
             </Route>
           </Route>

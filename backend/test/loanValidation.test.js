@@ -13,6 +13,7 @@ test('user model includes viewer role', () => {
     User.schema.path('role').enumValues,
     ['admin', 'staff', 'viewer', 'customer']
   );
+  assert.equal(User.schema.path('role').defaultValue, 'viewer');
 });
 
 test('loan financial values must be valid and EMI must cover principal', () => {

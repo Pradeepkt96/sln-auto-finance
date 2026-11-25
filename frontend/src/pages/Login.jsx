@@ -24,17 +24,21 @@ const Login = () => {
         password,
       });
 
-      localStorage.setItem('token', data.token);
-      localStorage.setItem('role', data.role);
-      localStorage.setItem('mobile', data.mobile);
-      if (data.username) {
-        localStorage.setItem('username', data.username);
-      }
-      if (data.language) {
-        localStorage.setItem('language', data.language);
-      }
+      if (!['admin', 'staff', 'viewer'].includes(data.role)) {
+        setError(t('internalAppRoleRequired'));
+      } else {
+        localStorage.setItem('token', data.token);
+        localStorage.setItem('role', data.role);
+        localStorage.setItem('mobile', data.mobile);
+        if (data.username) {
+          localStorage.setItem('username', data.username);
+        }
+        if (data.language) {
+          localStorage.setItem('language', data.language);
+        }
 
-      navigate('/loans');
+        navigate('/loans');
+      }
     } catch (err) {
       setError(err.response?.data?.message || 'Login failed');
     }

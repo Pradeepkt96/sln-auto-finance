@@ -140,7 +140,6 @@ const verifyRegisterOTP = async (req, res) => {
       mobile,
       password,
       language: language || 'en',
-      role: 'staff',
     });
 
     if (user) {

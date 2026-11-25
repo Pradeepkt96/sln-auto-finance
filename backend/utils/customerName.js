@@ -39,7 +39,8 @@ const getCustomerDisplayName = (customer = {}) => {
 
 const validateFatherName = (value) => {
   const fatherName = cleanText(value);
-  return fatherName.length > 0 && /^[\p{L}]+(?:[-'][\p{L}]+)*$/u.test(fatherName);
+  return fatherName.length > 0
+    && /^[\p{L}\p{M}]+(?:(?:\p{Zs}+|[-'])[\p{L}\p{M}]+)*$/u.test(fatherName);
 };
 
 module.exports = {

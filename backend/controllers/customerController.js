@@ -248,7 +248,7 @@ const createCustomer = async (req, res) => {
   }
 
   if (fatherName && !validateFatherName(fatherName)) {
-    return res.status(400).json({ message: 'Father name must contain only a first name' });
+    return res.status(400).json({ message: 'Invalid relationship name' });
   }
   if (!['S/O', 'W/O', 'C/O'].includes(relationType)) {
     return res.status(400).json({ message: 'Invalid customer relationship type' });
@@ -310,7 +310,7 @@ const updateCustomer = async (req, res) => {
     }
 
     if (update.fatherName && !validateFatherName(update.fatherName)) {
-      return res.status(400).json({ message: 'Father name must contain only a first name' });
+      return res.status(400).json({ message: 'Invalid relationship name' });
     }
     if (update.relationType && !['S/O', 'W/O', 'C/O'].includes(update.relationType)) {
       return res.status(400).json({ message: 'Invalid customer relationship type' });

@@ -10,11 +10,7 @@ const PrivateRoute = ({ allowedRoles }) => {
   }
 
   if (!token) return <Navigate to="/login" replace />;
-  if (allowedRoles && !allowedRoles.includes(role)) {
-    if (role === 'customer') return <Navigate to="/customers" replace />;
-    if (role === 'viewer') return <Navigate to="/loans" replace />;
-    return <Navigate to="/profile" replace />;
-  }
+  if (allowedRoles && !allowedRoles.includes(role)) return <Navigate to="/login" replace />;
 
   return <Outlet />;
 };

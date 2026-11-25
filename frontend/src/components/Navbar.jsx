@@ -11,6 +11,7 @@ const Navbar = () => {
 
   const token = localStorage.getItem('token');
   const role = localStorage.getItem('role');
+  const isAuthPage = ['/login', '/register'].includes(location.pathname);
 
   const toggleLanguage = () => {
     const newLang = i18n.language === 'en' ? 'ta' : 'en';
@@ -39,7 +40,7 @@ const Navbar = () => {
       ? navLinks.filter((link) => ['/emi-calculator', '/customers', '/loans', '/profile'].includes(link.path))
       : navLinks;
 
-  if (!token) return null; // Don't show navbar on login/register if not logged in
+  if (!token && !isAuthPage) return null;
 
   return (
     <nav className="bg-dark-bg text-dark-text shadow-md sticky top-0 z-50">
@@ -47,7 +48,7 @@ const Navbar = () => {
         <div className="flex justify-between items-center h-14">
           {/* Desktop Menu */}
           <div className="hidden md:flex items-center space-x-1">
-            {visibleNavLinks.map((link) => {
+            {!isAuthPage && visibleNavLinks.map((link) => {
               const Icon = link.icon;
               const isActive = location.pathname === link.path;
               return (
@@ -80,19 +81,31 @@ const Navbar = () => {
           </div>
 
           {/* Mobile Menu Button */}
-          <div className="md:hidden flex items-center">
+          {isAuthPage ? (
             <button
-              onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="text-slate-300 hover:text-white focus:outline-none"
+              onClick={toggleLanguage}
+              className="md:hidden flex items-center space-x-1 px-3 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 transition"
             >
-              {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
+              <Globe size={16} className="text-primary-400" />
+              <span className="text-sm font-medium">
+                {i18n.language === 'en' ? t('tamil') : t('english')}
+              </span>
             </button>
-          </div>
+          ) : (
+            <div className="md:hidden flex items-center">
+              <button
+                onClick={() => setIsMenuOpen(!isMenuOpen)}
+                className="text-slate-300 hover:text-white focus:outline-none"
+              >
+                {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
+              </button>
+            </div>
+          )}
         </div>
       </div>
 
       {/* Mobile Menu */}
-      {isMenuOpen && (
+      {isMenuOpen && !isAuthPage && (
         <div className="md:hidden bg-slate-800 border-t border-slate-700">
           <div className="px-4 py-3 space-y-3">
             {visibleNavLinks.map((link) => {
