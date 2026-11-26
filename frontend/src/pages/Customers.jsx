@@ -97,7 +97,7 @@ const Customers = () => {
       params.append('page', page);
       params.append('pageSize', pageSize);
 
-      const { data } = await sln.get(`/customers?${params.toString()}`);
+      const { data } = await sln.get(`/customerDetails?${params.toString()}`);
       if (fetchId !== customerFetchId.current) return;
       if (Array.isArray(data)) {
         setCustomers(data);
@@ -137,7 +137,7 @@ const Customers = () => {
 
   const fetchCustomerDirectory = useCallback(async () => {
     try {
-      const { data } = await sln.get('/customers?includeLoanNumbers=false&sortBy=name&sortOrder=asc');
+      const { data } = await sln.get('/customerDetails?includeLoanNumbers=false&sortBy=name&sortOrder=asc');
       setCustomerDirectory(data);
     } catch (error) {
       console.error('Failed to fetch customer directory', error);
@@ -200,9 +200,9 @@ const Customers = () => {
         subRole,
       };
       if (editingId) {
-        customerRes = (await sln.put(`/customers/${editingId}`, payload)).data;
+        customerRes = (await sln.put(`/customerDetails/${editingId}`, payload)).data;
       } else {
-        customerRes = (await sln.post('/customers', payload)).data;
+        customerRes = (await sln.post('/customerDetails', payload)).data;
       }
 
       // If a photo file was selected, upload it
@@ -210,7 +210,7 @@ const Customers = () => {
         const fd = new FormData();
         fd.append('photo', photoFile);
         try {
-          await sln.post(`/customers/${customerRes._id}/photo`, fd);
+          await sln.post(`/customerDetails/${customerRes._id}/photo`, fd);
         } catch (uploadErr) {
           console.error('Photo upload failed', uploadErr);
         }
@@ -245,7 +245,7 @@ const Customers = () => {
     if (!window.confirm('Are you sure you want to delete this customer? This will also delete all associated loans and payments.')) return;
 
     try {
-      await sln.delete(`/customers/${id}`);
+      await sln.delete(`/customerDetails/${id}`);
       toast.success('Customer deleted successfully');
       fetchCustomers();
       fetchCustomerDirectory();

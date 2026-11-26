@@ -9,7 +9,7 @@ const {
 } = require('../utils/customerName');
 
 // @desc    Get all customers (with optional search/filter/sort)
-// @route   GET /api/customers
+// @route   GET /customerDetails
 // @access  Private
 const getCustomers = async (req, res) => {
   try {
@@ -231,7 +231,7 @@ const getCustomers = async (req, res) => {
 };
 
 // @desc    Add a new customer
-// @route   POST /api/customers
+// @route   POST /customerDetails
 // @access  Private
 const createCustomer = async (req, res) => {
   const { firstName, initial, fatherName, mobile, altMobile, address, subRole } = req.body;
@@ -292,7 +292,7 @@ const createCustomer = async (req, res) => {
 };
 
 // @desc    Update customer
-// @route   PUT /api/customers/:id
+// @route   PUT /customerDetails/:id
 // @access  Private
 const updateCustomer = async (req, res) => {
   try {
@@ -346,7 +346,7 @@ const updateCustomer = async (req, res) => {
 };
 
 // @desc    Delete customer (Admin restricted)
-// @route   DELETE /api/customers/:id
+// @route   DELETE /customerDetails/:id
 // @access  Private
 const deleteCustomer = async (req, res) => {
   try {
@@ -372,7 +372,7 @@ const deleteCustomer = async (req, res) => {
 };
 
 // @desc    Upload/replace customer photo
-// @route   POST /api/customers/:id/photo
+// @route   POST /customerDetails/:id/photo
 // @access  Private
 const uploadCustomerPhoto = async (req, res) => {
   try {
@@ -419,7 +419,7 @@ const uploadCustomerPhoto = async (req, res) => {
 };
 
 // @desc    Delete a customer's photo
-// @route   DELETE /api/customers/:id/photo
+// @route   DELETE /customerDetails/:id/photo
 // @access  Private
 const deleteCustomerPhoto = async (req, res) => {
   try {

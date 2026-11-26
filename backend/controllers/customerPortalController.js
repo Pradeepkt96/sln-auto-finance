@@ -4,7 +4,7 @@ const Notification = require('../models/Notification');
 const { computeCustomerDisplayName } = require('../utils/customerName');
 
 /**
- * GET /api/customer/profile
+ * GET /userDetails/profile
  */
 const getProfile = async (req, res) => {
   try {
@@ -33,7 +33,7 @@ const getProfile = async (req, res) => {
 };
 
 /**
- * GET /api/customer/loan
+ * GET /userDetails/loan
  */
 const getActiveLoan = async (req, res) => {
   try {
@@ -125,7 +125,7 @@ const getActiveLoan = async (req, res) => {
 };
 
 /**
- * GET /api/customer/loan/payments
+ * GET /userDetails/loan/payments
  */
 const getPayments = async (req, res) => {
   try {
@@ -151,7 +151,7 @@ const getPayments = async (req, res) => {
 };
 
 /**
- * GET /api/customer/loan/journey
+ * GET /userDetails/loan/journey
  */
 const getJourney = async (req, res) => {
   try {
@@ -207,7 +207,7 @@ const getJourney = async (req, res) => {
 };
 
 /**
- * GET /api/customer/notifications
+ * GET /userDetails/notifications
  */
 const getNotifications = async (req, res) => {
   try {
@@ -224,7 +224,7 @@ const getNotifications = async (req, res) => {
 };
 
 /**
- * PUT /api/customer/notifications/:id/read
+ * PUT /userDetails/notifications/:id/read
  */
 const markNotificationRead = async (req, res) => {
   try {

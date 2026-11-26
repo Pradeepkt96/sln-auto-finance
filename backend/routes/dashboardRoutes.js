@@ -7,7 +7,7 @@ const Payment = require('../models/Payment');
 const router = express.Router();
 
 // @desc    Get dashboard metrics
-// @route   GET /api/dashboard
+// @route   GET /dashboard
 // @access  Private
 router.get('/', protect, authorizeRoles('admin', 'staff', 'viewer'), async (req, res) => {
   try {

@@ -159,7 +159,7 @@ const Loans = () => {
 
   const fetchCustomers = useCallback(async () => {
     try {
-      const { data } = await sln.get('/customers?includeLoanNumbers=false&sortBy=name&sortOrder=asc');
+      const { data } = await sln.get('/customerDetails?includeLoanNumbers=false&sortBy=name&sortOrder=asc');
       setCustomers(data.map(localizeCustomerRecord));
       return true;
     } catch (error) {

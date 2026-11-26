@@ -5,7 +5,7 @@ const generateToken = require('../utils/generateToken');
 const { isPasswordValid } = require('../utils/passwordPolicy');
 
 // @desc    Register a new user & request OTP
-// @route   POST /api/auth/register
+// @route   POST /auth/register
 // @access  Public
 const requestRegisterOTP = async (req, res) => {
   try {
@@ -97,7 +97,7 @@ const composeRegistrationOtpSms = async (req, res) => {
 };
 
 // @desc    Verify OTP and create user
-// @route   POST /api/auth/verify-register
+// @route   POST /auth/verify-register
 // @access  Public
 const verifyRegisterOTP = async (req, res) => {
   try {
@@ -161,7 +161,7 @@ const verifyRegisterOTP = async (req, res) => {
 };
 
 // @desc    Auth user & get token (Login)
-// @route   POST /api/auth/login
+// @route   POST /auth/login
 // @access  Public
 const loginUser = async (req, res) => {
   try {
@@ -192,7 +192,7 @@ const loginUser = async (req, res) => {
 };
 
 // @desc    Get current logged-in user profile
-// @route   GET /api/auth/me
+// @route   GET /auth/me
 // @access  Private
 const getMe = async (req, res) => {
   try {
@@ -211,7 +211,7 @@ const getMe = async (req, res) => {
 };
 
 // @desc    Update user profile (username)
-// @route   PUT /api/auth/profile
+// @route   PUT /auth/profile
 // @access  Private
 const updateProfile = async (req, res) => {
   try {
@@ -240,7 +240,7 @@ const updateProfile = async (req, res) => {
 };
 
 // @desc    Change User Password
-// @route   PUT /api/auth/change-password
+// @route   PUT /auth/change-password
 // @access  Private
 const changePassword = async (req, res) => {
   try {

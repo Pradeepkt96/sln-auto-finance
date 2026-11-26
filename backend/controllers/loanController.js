@@ -26,7 +26,7 @@ const validateGuarantor = async (guarantorReference, customerReference) => {
 };
 
 // @desc    Get all loans (with optional search/filter)
-// @route   GET /api/loans
+// @route   GET /loans
 // @access  Private
 const getLoans = async (req, res) => {
   try {
@@ -258,7 +258,7 @@ const getVehicleMakes = async (req, res) => {
 };
 
 // @desc    Create a new loan
-// @route   POST /api/loans
+// @route   POST /loans
 // @access  Private
 const createLoan = async (req, res) => {
   const {
@@ -366,7 +366,7 @@ const createLoan = async (req, res) => {
 };
 
 // @desc    Update loan status (admin only)
-// @route   PUT /api/loans/:id/status
+// @route   PUT /loans/:id/status
 // @access  Private
 const updateLoanStatus = async (req, res) => {
   const { status } = req.body;
@@ -403,7 +403,7 @@ const updateLoanStatus = async (req, res) => {
 };
 
 // @desc    Update loan details
-// @route   PUT /api/loans/:id
+// @route   PUT /loans/:id
 // @access  Private
 const updateLoan = async (req, res) => {
   try {
@@ -530,7 +530,7 @@ const updateLoan = async (req, res) => {
 };
 
 // @desc    Delete loan (Admin restricted)
-// @route   DELETE /api/loans/:id
+// @route   DELETE /loans/:id
 // @access  Private
 const deleteLoan = async (req, res) => {
   try {
@@ -555,7 +555,7 @@ const deleteLoan = async (req, res) => {
 };
 
 // @desc    Get loan payments (installments)
-// @route   GET /api/loans/:id/payments
+// @route   GET /loans/:id/payments
 // @access  Private
 const getLoanPayments = async (req, res) => {
   try {
@@ -567,7 +567,7 @@ const getLoanPayments = async (req, res) => {
 };
 
 // @desc    Update payment (record receipt)
-// @route   PUT /api/payments/:id
+// @route   PUT /loans/payments/:id
 // @access  Private
 const updatePayment = async (req, res) => {
   const { receivedAmount, receiptNo, paymentMode, penalty, collectionCharges, collectionChargesEnabled, paidDate } = req.body;
@@ -622,7 +622,7 @@ const updatePayment = async (req, res) => {
 };
 
 // @desc    Recalculate all unpaid payment due dates from a given first due date
-// @route   PUT /api/loans/:id/recalculate-dues
+// @route   PUT /loans/:id/recalculate-dues
 // @access  Private
 const recalculateDueDates = async (req, res) => {
   try {
