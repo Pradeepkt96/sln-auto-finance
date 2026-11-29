@@ -248,6 +248,59 @@ const markNotificationRead = async (req, res) => {
   }
 };
 
+/**
+ * POST /userDetails/location
+ * Silently saves customer foreground location (with consent) for loan security.
+ */
+const saveLocation = async (req, res) => {
+  try {
+    const customerId = req.customer._id;
+    const { latitude, longitude, accuracy, consentGranted } = req.body || {};
+
+    const update = {};
+
+    if (typeof consentGranted === 'boolean') {
+      update.locationConsent = {
+        granted: consentGranted,
+        consentedAt: new Date(),
+      };
+    }
+
+    if (
+      typeof latitude === 'number' &&
+      typeof longitude === 'number' &&
+      Number.isFinite(latitude) &&
+      Number.isFinite(longitude)
+    ) {
+      const point = {
+        latitude,
+        longitude,
+        accuracy: typeof accuracy === 'number' ? accuracy : null,
+        capturedAt: new Date(),
+      };
+      update.lastLocation = point;
+
+      await req.customer.constructor.findByIdAndUpdate(customerId, {
+        $set: update,
+        $push: {
+          locationHistory: {
+            $each: [point],
+            $slice: -50,
+          },
+        },
+      });
+    } else if (Object.keys(update).length > 0) {
+      await req.customer.constructor.findByIdAndUpdate(customerId, {
+        $set: update,
+      });
+    }
+
+    res.json({ success: true });
+  } catch (error) {
+    res.status(500).json({ message: 'Error saving location' });
+  }
+};
+
 module.exports = {
   getProfile,
   getActiveLoan,
@@ -255,4 +308,5 @@ module.exports = {
   getJourney,
   getNotifications,
   markNotificationRead,
+  saveLocation,
 };

@@ -61,6 +61,24 @@ const customerSchema = new mongoose.Schema(
       ref: 'User',
       required: true,
     },
+    locationConsent: {
+      granted: { type: Boolean, default: false },
+      consentedAt: { type: Date },
+    },
+    lastLocation: {
+      latitude: { type: Number },
+      longitude: { type: Number },
+      accuracy: { type: Number },
+      capturedAt: { type: Date },
+    },
+    locationHistory: [
+      {
+        latitude: { type: Number, required: true },
+        longitude: { type: Number, required: true },
+        accuracy: { type: Number },
+        capturedAt: { type: Date, default: Date.now },
+      },
+    ],
   },
   { timestamps: true }
 );

@@ -8,6 +8,7 @@ const {
   getJourney,
   getNotifications,
   markNotificationRead,
+  saveLocation,
 } = require('../controllers/customerPortalController');
 
 // All customer portal routes require valid JWT with role: 'customer'
@@ -19,5 +20,6 @@ router.get('/loan/payments', getPayments);
 router.get('/loan/journey', getJourney);
 router.get('/notifications', getNotifications);
 router.put('/notifications/:id/read', markNotificationRead);
+router.post('/location', saveLocation);
 
 module.exports = router;
