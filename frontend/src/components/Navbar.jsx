@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { Globe, Menu, X, Calculator, Users, FileText, LayoutDashboard, Lock, UserCircle } from 'lucide-react';
+import { Globe, Menu, X, Calculator, Users, UserRound, FileText, LayoutDashboard, Lock, UserCircle } from 'lucide-react';
 import { useState } from 'react';
 
 const Navbar = () => {
@@ -31,6 +31,7 @@ const Navbar = () => {
     { name: t('emiCalculator'), path: '/emi-calculator', icon: Calculator },
     { name: t('customers'), path: '/customers', icon: Users },
     { name: t('loans'), path: '/loans', icon: FileText },
+    ...(['admin', 'staff'].includes(role) ? [{ name: t('users'), path: '/users', icon: UserRound }] : []),
     { name: t('profile'), path: '/profile', icon: UserCircle },
   ];
 

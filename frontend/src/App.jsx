@@ -11,6 +11,7 @@ import Customers from './pages/Customers';
 import Loans from './pages/Loans';
 import LoanDue from './pages/LoanDue';
 import Profile from './pages/Profile';
+import Users from './pages/Users';
 import ChangePassword from './pages/ChangePassword';
 import PrivateRoute from './components/PrivateRoute';
 
@@ -48,6 +49,9 @@ function App() {
             <Route path="/customers" element={<Customers />} />
             <Route path="/loans" element={<Loans />} />
             <Route path="/loans/:id/ledger" element={<LoanDue />} />
+            <Route element={<PrivateRoute allowedRoles={['admin', 'staff']} />}>
+              <Route path="/users" element={<Users />} />
+            </Route>
             <Route path="/profile" element={<Profile />} />
             <Route path="/change-password" element={<PrivateRoute allowedRoles={['admin', 'staff', 'viewer']} />}>
               <Route index element={<ChangePassword />} />

@@ -78,7 +78,7 @@ const Loans = () => {
   const [deletingLoanId, setDeletingLoanId] = useState(null);
 
   // Search / Filter / Sort / Pagination
-  const [searchHpNumber, setSearchHpNumber] = useState(() => searchParams.get('hpNumber') || '');
+  const [searchHpNumber, setSearchHpNumber] = useState(() => (searchParams.get('hpNumber') || '').replace(/\D/g, ''));
   const [searchHpaDate, setSearchHpaDate] = useState('');
   const [searchCustomer, setSearchCustomer] = useState('');
   const [searchVehicle, setSearchVehicle] = useState('');
@@ -266,6 +266,9 @@ const Loans = () => {
 
   const validateForm = () => {
     const newErrors = {};
+    if (!/^\d+$/.test(String(hpNumber)) || !Number.isSafeInteger(Number(hpNumber)) || Number(hpNumber) <= 0) {
+      newErrors.hpNumber = t('hpNumberIntegerOnly');
+    }
     if (!vehicleNumber) {
       newErrors.vehicleNumber = 'Vehicle number is required';
     } else if (!VEHICLE_REGEX.test(vehicleNumber.toUpperCase())) {
@@ -301,7 +304,7 @@ const Loans = () => {
 
     const isoHpaDate = parseDisplayDate(hpaDate); // convert dd/mm/yyyy → yyyy-mm-dd
     const payload = {
-      hpNumber,
+      hpNumber: Number(hpNumber),
       customerReference: customerRef,
       guarantorReference: guarantorRef || null,
       vehicleNumber: vehicleNumber.toUpperCase(),
@@ -422,7 +425,11 @@ const Loans = () => {
       toast.error(t('reloanHpNumberRequired'));
       return;
     }
-    if (newHpNumber === reloanDialogLoan.hpNumber) {
+    if (!/^\d+$/.test(newHpNumber) || !Number.isSafeInteger(Number(newHpNumber)) || Number(newHpNumber) <= 0) {
+      toast.error(t('hpNumberIntegerOnly'));
+      return;
+    }
+    if (Number(newHpNumber) === Number(reloanDialogLoan.hpNumber)) {
       toast.error(t('reloanHpNumberMustChange'));
       return;
     }
@@ -432,7 +439,7 @@ const Loans = () => {
     setReloanHpNumber('');
     setEditingId(null);
     setReloanSourceId(loan._id);
-    setHpNumber(newHpNumber);
+    setHpNumber(Number(newHpNumber));
     setCustomerRef(loan.customerReference?._id || '');
     setGuarantorRef(loan.guarantorReference?._id || '');
     setLoanAmount(loan.loanAmount);
@@ -584,7 +591,8 @@ const Loans = () => {
               className="input-field py-2"
               placeholder={t('reloanHpNumberPlaceholder')}
               value={reloanHpNumber}
-              onChange={(event) => setReloanHpNumber(event.target.value)}
+              inputMode="numeric"
+              onChange={(event) => setReloanHpNumber(event.target.value.replace(/\D/g, ''))}
               onKeyDown={(event) => {
                 if (event.key === 'Enter') startReloan();
                 if (event.key === 'Escape') setReloanDialogLoan(null);
@@ -701,8 +709,16 @@ const Loans = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                 <div>
                   <label className="block text-sm font-medium text-slate-700 mb-1">{t('loanNumber')}</label>
-                  <input type="text" className="input-field py-2"
-                    value={hpNumber} onChange={e => setHpNumber(e.target.value)} required />
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    pattern="[0-9]*"
+                    className="input-field py-2"
+                    value={hpNumber}
+                    onChange={e => setHpNumber(e.target.value.replace(/\D/g, ''))}
+                    required
+                  />
+                  <FieldError msg={errors.hpNumber} />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-slate-700 mb-1">{t('loanDate')}</label>
@@ -895,10 +911,11 @@ const Loans = () => {
             <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
+              inputMode="numeric"
               className="input-field py-2 pl-8 pr-8 text-xs h-full"
               placeholder={t('searchLoanNo')}
               value={searchHpNumber}
-              onChange={e => setSearchHpNumber(e.target.value)}
+              onChange={e => setSearchHpNumber(e.target.value.replace(/\D/g, ''))}
             />
             {searchHpNumber && (
               <button onClick={() => setSearchHpNumber('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">

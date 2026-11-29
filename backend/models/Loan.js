@@ -3,9 +3,14 @@ const mongoose = require('mongoose');
 const loanSchema = new mongoose.Schema(
   {
     hpNumber: {
-      type: String,
+      type: Number,
       required: true,
       unique: true,
+      min: 1,
+      validate: {
+        validator: Number.isSafeInteger,
+        message: 'HP number must be a positive whole number',
+      },
     },
     customerReference: {
       type: mongoose.Schema.Types.ObjectId,

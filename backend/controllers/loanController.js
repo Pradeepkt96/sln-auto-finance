@@ -4,6 +4,7 @@ const Customer = require('../models/Customer');
 const mongoose = require('mongoose');
 const {
   getLoanFinancialValidationError,
+  normalizeHpNumber,
   getPaymentFinancialValidationError,
   derivePaymentStatus,
 } = require('../utils/loanValidation');
@@ -44,7 +45,13 @@ const getLoans = async (req, res) => {
     }
 
     if (hpNumber && hpNumber.trim()) {
-      query.hpNumber = { $regex: hpNumber.trim(), $options: 'i' };
+      const escapedHpNumber = hpNumber.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      query.$expr = {
+        $regexMatch: {
+          input: { $ifNull: [{ $toString: '$hpNumber' }, ''] },
+          regex: escapedHpNumber,
+        },
+      };
     }
 
     if (vehicleNumber && vehicleNumber.trim()) {
@@ -267,6 +274,11 @@ const createLoan = async (req, res) => {
     loanAmount, interestRate, installments, emiAmount, hpaDate, reloanFrom,
   } = req.body;
 
+  const normalizedHpNumber = normalizeHpNumber(hpNumber);
+  if (normalizedHpNumber === null) {
+    return res.status(400).json({ message: 'HP number must be a positive whole number' });
+  }
+
   if (!hpaDate) {
     return res.status(400).json({ message: 'HPA Date is required' });
   }
@@ -309,7 +321,7 @@ const createLoan = async (req, res) => {
     }
 
     const loan = await Loan.create({
-      hpNumber,
+      hpNumber: normalizedHpNumber,
       customerReference,
       guarantorReference,
       reloanFrom: reloanFrom || undefined,
@@ -361,6 +373,9 @@ const createLoan = async (req, res) => {
     res.status(201).json(loan);
   } catch (error) {
     console.error('Loan Creation Error:', error);
+    if (error.code === 11000) {
+      return res.status(409).json({ message: 'HP number already exists' });
+    }
     res.status(error.statusCode || 500).json({ message: error.message || 'Server error creating loan' });
   }
 };
@@ -416,6 +431,13 @@ const updateLoan = async (req, res) => {
       return res.status(409).json({ message: 'A reloaned loan status cannot be changed' });
     }
 
+    const normalizedHpNumber = req.body.hpNumber === undefined
+      ? undefined
+      : normalizeHpNumber(req.body.hpNumber);
+    if (req.body.hpNumber !== undefined && normalizedHpNumber === null) {
+      return res.status(400).json({ message: 'HP number must be a positive whole number' });
+    }
+
     const oldHpaTime    = loan.hpaDate     ? new Date(loan.hpaDate).getTime() : 0;
     const oldInstallments = loan.installments;
     const oldEmiAmount  = loan.emiAmount;
@@ -451,6 +473,8 @@ const updateLoan = async (req, res) => {
       if (req.body[field] !== undefined) {
         if (field === 'hpaDate') {
           if (req.body[field]) loan[field] = new Date(req.body[field]);
+        } else if (field === 'hpNumber') {
+          loan[field] = normalizedHpNumber;
         } else if (field === 'vehicleNumber') {
           loan[field] = req.body[field].toUpperCase();
         } else {
@@ -525,6 +549,9 @@ const updateLoan = async (req, res) => {
     res.json(updatedLoan);
   } catch (error) {
     console.error('Loan Update Error:', error);
+    if (error.code === 11000) {
+      return res.status(409).json({ message: 'HP number already exists' });
+    }
     res.status(error.statusCode || 500).json({ message: error.message || 'Server error updating loan' });
   }
 };

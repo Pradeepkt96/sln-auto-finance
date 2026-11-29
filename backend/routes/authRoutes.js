@@ -8,6 +8,10 @@ const {
   getMe,
   changePassword,
   updateProfile,
+  getUsers,
+  createUser,
+  updateUser,
+  deleteUser,
 } = require('../controllers/authController');
 const { protect } = require('../middleware/authMiddleware');
 const { authorizeRoles } = require('../middleware/roleMiddleware');
@@ -20,6 +24,10 @@ router.post('/registration-otp-requests/:id/compose', protect, authorizeRoles('a
 router.post('/verify-register', verifyRegisterOTP);
 router.post('/login', loginUser);
 router.get('/me', protect, getMe);
+router.get('/users', protect, authorizeRoles('admin', 'staff'), getUsers);
+router.post('/users', protect, authorizeRoles('admin', 'staff'), createUser);
+router.put('/users/:id', protect, authorizeRoles('admin', 'staff'), updateUser);
+router.delete('/users/:id', protect, authorizeRoles('admin', 'staff'), deleteUser);
 router.put('/change-password', protect, authorizeRoles('admin', 'staff', 'viewer', 'customer'), changePassword);
 router.put('/profile', protect, authorizeRoles('admin', 'staff', 'viewer', 'customer'), updateProfile);
 

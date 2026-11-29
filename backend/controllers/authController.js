@@ -268,6 +268,157 @@ const changePassword = async (req, res) => {
   }
 };
 
+const getUsers = async (req, res) => {
+  try {
+    const users = await User.find()
+      .select('username mobile role language createdAt')
+      .sort({ createdAt: -1 })
+      .lean();
+    res.json(users);
+  } catch (error) {
+    console.error('Failed to fetch users:', error);
+    res.status(500).json({ message: 'Failed to fetch users' });
+  }
+};
+
+const createUser = async (req, res) => {
+  try {
+    const { username, mobile, password, language } = req.body;
+
+    if (typeof username !== 'string' || !username.trim()) {
+      return res.status(400).json({ message: 'Name is required' });
+    }
+    if (typeof mobile !== 'string' || !/^[6-9]\d{9}$/.test(mobile)) {
+      return res.status(400).json({ message: 'Enter a valid 10-digit Indian mobile number' });
+    }
+    if (!isPasswordValid(password, username)) {
+      return res.status(400).json({
+        message: 'Password must be at least 8 characters and include an uppercase letter, a number, and a special character. It must not match your username.',
+      });
+    }
+
+    const allowedRoles = ['admin', 'staff', 'viewer', 'customer'];
+    if (req.user.role === 'admin' && req.body.role !== undefined && !allowedRoles.includes(req.body.role)) {
+      return res.status(400).json({ message: 'Invalid user role' });
+    }
+
+    const role = req.user.role === 'admin' ? req.body.role || 'viewer' : 'viewer';
+
+    const user = await User.create({
+      username: username.trim(),
+      mobile,
+      password,
+      language: language === 'ta' ? 'ta' : 'en',
+      role,
+    });
+
+    res.status(201).json({
+      _id: user._id,
+      username: user.username,
+      mobile: user.mobile,
+      role: user.role,
+      language: user.language,
+      createdAt: user.createdAt,
+    });
+  } catch (error) {
+    if (error.code === 11000) {
+      return res.status(409).json({ message: 'A user with this mobile number already exists' });
+    }
+    console.error('Failed to create user:', error);
+    res.status(500).json({ message: 'Failed to create user' });
+  }
+};
+
+const updateUser = async (req, res) => {
+  try {
+    const user = await User.findById(req.params.id);
+    if (!user) {
+      return res.status(404).json({ message: 'User not found' });
+    }
+
+    const isSelf = user._id.toString() === req.user._id.toString();
+    if (req.user.role !== 'admin' && user.role === 'admin') {
+      return res.status(403).json({ message: 'Only admins can manage admin accounts' });
+    }
+
+    const { username, mobile, password, role } = req.body;
+    if (username !== undefined) {
+      if (typeof username !== 'string' || !username.trim()) {
+        return res.status(400).json({ message: 'Name is required' });
+      }
+      user.username = username.trim();
+    }
+    if (mobile !== undefined) {
+      if (typeof mobile !== 'string' || !/^[6-9]\d{9}$/.test(mobile)) {
+        return res.status(400).json({ message: 'Enter a valid 10-digit Indian mobile number' });
+      }
+      user.mobile = mobile;
+    }
+    if (password !== undefined) {
+      if (!isPasswordValid(password, username === undefined ? user.username : username)) {
+        return res.status(400).json({
+          message: 'Password must be at least 8 characters and include an uppercase letter, a number, and a special character. It must not match your username.',
+        });
+      }
+      user.password = password;
+    }
+    if (role !== undefined) {
+      const allowedRoles = ['admin', 'staff', 'viewer', 'customer'];
+      if (req.user.role !== 'admin') {
+        return res.status(403).json({ message: 'Only admins can assign user roles' });
+      }
+      if (!allowedRoles.includes(role)) {
+        return res.status(400).json({ message: 'Invalid user role' });
+      }
+      if (isSelf && role !== user.role) {
+        return res.status(400).json({ message: 'You cannot change your own role' });
+      }
+      user.role = role;
+    }
+
+    if (username === undefined && mobile === undefined && password === undefined && role === undefined) {
+      return res.status(400).json({ message: 'At least one field must be provided' });
+    }
+
+    await user.save();
+    res.json({
+      _id: user._id,
+      username: user.username,
+      mobile: user.mobile,
+      role: user.role,
+      language: user.language,
+      createdAt: user.createdAt,
+    });
+  } catch (error) {
+    if (error.code === 11000) {
+      return res.status(409).json({ message: 'A user with this mobile number already exists' });
+    }
+    console.error('Failed to update user:', error);
+    res.status(500).json({ message: 'Failed to update user' });
+  }
+};
+
+const deleteUser = async (req, res) => {
+  try {
+    const user = await User.findById(req.params.id);
+    if (!user) {
+      return res.status(404).json({ message: 'User not found' });
+    }
+    if (user._id.toString() === req.user._id.toString()) {
+      return res.status(400).json({ message: 'You cannot delete your own account' });
+    }
+    if (req.user.role !== 'admin' && user.role === 'admin') {
+      return res.status(403).json({ message: 'Only admins can manage admin accounts' });
+    }
+
+    await user.deleteOne();
+    res.json({ message: 'User deleted successfully' });
+  } catch (error) {
+    console.error('Failed to delete user:', error);
+    res.status(500).json({ message: 'Failed to delete user' });
+  }
+};
+
 module.exports = {
   requestRegisterOTP,
   getRegistrationOtpRequests,
@@ -277,4 +428,8 @@ module.exports = {
   getMe,
   changePassword,
   updateProfile,
+  getUsers,
+  createUser,
+  updateUser,
+  deleteUser,
 };

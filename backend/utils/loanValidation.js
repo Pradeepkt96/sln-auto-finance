@@ -17,6 +17,14 @@ const getLoanFinancialValidationError = ({ loanAmount, interestRate, installment
   return null;
 };
 
+const normalizeHpNumber = (value) => {
+  if (typeof value === 'string' && !/^\d+$/.test(value)) return null;
+  if (typeof value !== 'string' && typeof value !== 'number') return null;
+
+  const hpNumber = Number(value);
+  return Number.isSafeInteger(hpNumber) && hpNumber > 0 ? hpNumber : null;
+};
+
 const getPaymentFinancialValidationError = ({ receivedAmount, penalty, collectionCharges }) => {
   for (const [label, value] of [
     ['Received amount', receivedAmount],
@@ -38,6 +46,7 @@ const derivePaymentStatus = (receivedAmount, dueAmount, currentStatus) => {
 
 module.exports = {
   getLoanFinancialValidationError,
+  normalizeHpNumber,
   getPaymentFinancialValidationError,
   derivePaymentStatus,
 };
