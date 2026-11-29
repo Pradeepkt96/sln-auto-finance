@@ -37,6 +37,10 @@ const loanSchema = new mongoose.Schema(
       type: String,
       default: '',
     },
+    vehicleImage: {
+      type: String,
+      default: '',
+    },
     // Loan details
     loanAmount: {
       type: Number,

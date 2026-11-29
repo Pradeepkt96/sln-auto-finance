@@ -107,6 +107,7 @@ const getActiveLoan = async (req, res) => {
           make: loan.make,
           vehicleModel: loan.vehicleModel,
           color: loan.color || '',
+          vehicleImage: loan.vehicleImage || '',
         },
         summary: {
           totalPaid,
