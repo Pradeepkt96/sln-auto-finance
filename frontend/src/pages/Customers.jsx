@@ -15,7 +15,8 @@ import {
   Edit2, 
   Trash2, 
   ExternalLink,
-  MessageSquareText
+  MessageSquareText,
+  MapPin
 } from 'lucide-react';
 
 // Validation helpers
@@ -722,6 +723,18 @@ const Customers = () => {
                     </td>
                     <td className="p-4">
                       <div className="flex items-center justify-center gap-2">
+                        {customer.lastLocation?.latitude != null && customer.lastLocation?.longitude != null && (
+                          <a
+                            href={`https://www.google.com/maps?q=${customer.lastLocation.latitude},${customer.lastLocation.longitude}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            title={`Last location: ${customer.lastLocation.capturedAt ? new Date(customer.lastLocation.capturedAt).toLocaleString() : 'Captured'}`}
+                            aria-label={`View last location for ${customer.name}`}
+                            className="p-1.5 rounded-lg text-emerald-600 bg-emerald-50 hover:bg-emerald-100 transition-all"
+                          >
+                            <MapPin size={16} />
+                          </a>
+                        )}
                         {canEditCustomers && (
                           <a
                             href={`sms:+91${customer.mobile}?body=${encodeURIComponent(t('customerSmsTemplate', { name: customer.name }))}`}
