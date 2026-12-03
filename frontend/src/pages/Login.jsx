@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, Link } from 'react-router-dom';
-import sln from '../api';
+import sln, { setAccessToken } from '../api';
 import { LogIn, Phone, Lock, Eye, EyeOff } from 'lucide-react';
 
 const Login = () => {
@@ -27,7 +27,7 @@ const Login = () => {
       if (!['admin', 'staff', 'viewer'].includes(data.role)) {
         setError(t('internalAppRoleRequired'));
       } else {
-        localStorage.setItem('token', data.token);
+        setAccessToken(data.token);
         localStorage.setItem('role', data.role);
         localStorage.setItem('mobile', data.mobile);
         if (data.username) {

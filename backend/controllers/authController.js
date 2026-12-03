@@ -1,7 +1,14 @@
 const { randomInt } = require('crypto');
 const User = require('../models/User');
 const OTP = require('../models/OTP');
+const RefreshToken = require('../models/RefreshToken');
 const generateToken = require('../utils/generateToken');
+const {
+  clearRefreshTokenCookie,
+  createRefreshToken,
+  getRefreshTokenFromRequest,
+  hashRefreshToken,
+} = require('../utils/authTokens');
 const { isPasswordValid } = require('../utils/passwordPolicy');
 
 // @desc    Register a new user & request OTP
@@ -143,6 +150,7 @@ const verifyRegisterOTP = async (req, res) => {
     });
 
     if (user) {
+      await createRefreshToken(user, res);
       res.status(201).json({
         _id: user._id,
         username: user.username,
@@ -174,6 +182,7 @@ const loginUser = async (req, res) => {
         user.role = 'customer';
         await User.updateOne({ _id: user._id }, { $set: { role: 'customer' } });
       }
+      await createRefreshToken(user, res);
       res.json({
         _id: user._id,
         username: user.username,
@@ -188,6 +197,71 @@ const loginUser = async (req, res) => {
   } catch (error) {
     console.error('Login error:', error.message);
     res.status(500).json({ message: 'Server error: ' + error.message });
+  }
+};
+
+const refreshAuthToken = async (req, res) => {
+  if (req.get('x-auth-refresh') !== '1') {
+    return res.status(403).json({ message: 'Refresh request not allowed' });
+  }
+
+  const token = getRefreshTokenFromRequest(req);
+  if (!token) {
+    clearRefreshTokenCookie(res);
+    return res.status(401).json({ message: 'Refresh token is required' });
+  }
+
+  try {
+    const now = new Date();
+    const refreshToken = await RefreshToken.findOneAndUpdate(
+      {
+        tokenHash: hashRefreshToken(token),
+        revokedAt: null,
+        expiresAt: { $gt: now },
+      },
+      { $set: { revokedAt: now } },
+      { new: false }
+    );
+
+    if (!refreshToken) {
+      clearRefreshTokenCookie(res);
+      return res.status(401).json({ message: 'Refresh token is invalid or expired' });
+    }
+
+    const user = await User.findById(refreshToken.user).select('-password');
+    if (!user) {
+      clearRefreshTokenCookie(res);
+      return res.status(401).json({ message: 'User not found' });
+    }
+
+    await createRefreshToken(user, res);
+    return res.json({ token: generateToken(user._id) });
+  } catch (error) {
+    console.error('Token refresh error:', error);
+    clearRefreshTokenCookie(res);
+    return res.status(500).json({ message: 'Unable to refresh session' });
+  }
+};
+
+const logoutUser = async (req, res) => {
+  if (req.get('x-auth-refresh') !== '1') {
+    return res.status(403).json({ message: 'Logout request not allowed' });
+  }
+
+  try {
+    const token = getRefreshTokenFromRequest(req);
+    if (token) {
+      await RefreshToken.updateOne(
+        { tokenHash: hashRefreshToken(token), revokedAt: null },
+        { $set: { revokedAt: new Date() } }
+      );
+    }
+    clearRefreshTokenCookie(res);
+    return res.json({ message: 'Logged out successfully' });
+  } catch (error) {
+    console.error('Logout error:', error);
+    clearRefreshTokenCookie(res);
+    return res.status(500).json({ message: 'Unable to end session' });
   }
 };
 
@@ -258,6 +332,10 @@ const changePassword = async (req, res) => {
     if (user && (await user.matchPassword(oldPassword))) {
       user.password = newPassword;
       await user.save();
+      await RefreshToken.updateMany(
+        { user: user._id, revokedAt: null },
+        { $set: { revokedAt: new Date() } }
+      );
       res.json({ message: 'Password changed successfully' });
     } else {
       res.status(401).json({ message: 'Invalid old password' });
@@ -381,6 +459,12 @@ const updateUser = async (req, res) => {
     }
 
     await user.save();
+    if (password !== undefined) {
+      await RefreshToken.updateMany(
+        { user: user._id, revokedAt: null },
+        { $set: { revokedAt: new Date() } }
+      );
+    }
     res.json({
       _id: user._id,
       username: user.username,
@@ -412,6 +496,7 @@ const deleteUser = async (req, res) => {
     }
 
     await user.deleteOne();
+    await RefreshToken.deleteMany({ user: user._id });
     res.json({ message: 'User deleted successfully' });
   } catch (error) {
     console.error('Failed to delete user:', error);
@@ -425,6 +510,8 @@ module.exports = {
   composeRegistrationOtpSms,
   verifyRegisterOTP,
   loginUser,
+  refreshAuthToken,
+  logoutUser,
   getMe,
   changePassword,
   updateProfile,

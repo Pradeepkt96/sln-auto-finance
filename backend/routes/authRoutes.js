@@ -5,6 +5,8 @@ const {
   composeRegistrationOtpSms,
   verifyRegisterOTP,
   loginUser,
+  refreshAuthToken,
+  logoutUser,
   getMe,
   changePassword,
   updateProfile,
@@ -23,6 +25,8 @@ router.get('/registration-otp-requests', protect, authorizeRoles('admin'), getRe
 router.post('/registration-otp-requests/:id/compose', protect, authorizeRoles('admin'), composeRegistrationOtpSms);
 router.post('/verify-register', verifyRegisterOTP);
 router.post('/login', loginUser);
+router.post('/refresh', refreshAuthToken);
+router.post('/logout', logoutUser);
 router.get('/me', protect, getMe);
 router.get('/users', protect, authorizeRoles('admin', 'staff'), getUsers);
 router.post('/users', protect, authorizeRoles('admin', 'staff'), createUser);

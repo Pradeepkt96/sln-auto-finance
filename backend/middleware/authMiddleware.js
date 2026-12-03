@@ -1,5 +1,6 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+const generateToken = require('../utils/generateToken');
 
 const protect = async (req, res, next) => {
   let token;
@@ -11,6 +12,13 @@ const protect = async (req, res, next) => {
     try {
       token = req.headers.authorization.split(' ')[1];
       const decoded = jwt.verify(token, process.env.JWT_SECRET);
+      if (
+        !Number.isInteger(decoded.iat) ||
+        !Number.isInteger(decoded.exp) ||
+        decoded.exp - decoded.iat > generateToken.ACCESS_TOKEN_TTL_SECONDS
+      ) {
+        return res.status(401).json({ message: 'Not authorized, token failed' });
+      }
       req.user = await User.findById(decoded.id).select('-password');
       if (!req.user) {
         return res.status(401).json({ message: 'User not found' });

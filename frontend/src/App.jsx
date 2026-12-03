@@ -1,8 +1,8 @@
-import { Routes, Route, Navigate } from 'react-router-dom';
-import { useState, useEffect } from 'react';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import Navbar from './components/Navbar';
 
+import Landing from './pages/Landing';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import Dashboard from './pages/Dashboard';
@@ -16,7 +16,11 @@ import ChangePassword from './pages/ChangePassword';
 import PrivateRoute from './components/PrivateRoute';
 
 function App() {
+  const location = useLocation();
   const { t } = useTranslation();
+  const isPublicLanding = location.pathname === '/' && !localStorage.getItem('token');
+
+  if (isPublicLanding) return <Landing />;
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col font-sans">

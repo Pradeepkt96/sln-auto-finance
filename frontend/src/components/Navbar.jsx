@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { Globe, Menu, X, Calculator, Users, UserRound, FileText, LayoutDashboard, Lock, UserCircle } from 'lucide-react';
 import { useState } from 'react';
+import sln from '../api';
 
 const Navbar = () => {
   const { t, i18n } = useTranslation();
@@ -19,11 +20,18 @@ const Navbar = () => {
     localStorage.setItem('language', newLang);
   };
 
-  const handleLogout = () => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('role');
-    localStorage.removeItem('mobile');
-    navigate('/login');
+  const handleLogout = async () => {
+    try {
+      await sln.post('/auth/logout', null, { headers: { 'X-Auth-Refresh': '1' } });
+    } catch (error) {
+      console.error('Failed to revoke refresh token during logout:', error);
+    } finally {
+      localStorage.removeItem('token');
+      localStorage.removeItem('role');
+      localStorage.removeItem('mobile');
+      localStorage.removeItem('username');
+      navigate('/login');
+    }
   };
 
   const navLinks = [

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, Link } from 'react-router-dom';
-import sln from '../api';
+import sln, { setAccessToken } from '../api';
 import { UserPlus, Phone, Lock, Hash, Eye, EyeOff, User } from 'lucide-react';
 import PasswordStrength from '../components/PasswordStrength';
 import { getPasswordStrength } from '../utils/passwordStrength';
@@ -59,7 +59,7 @@ const Register = () => {
       });
 
       // Auto login after successful registration
-      localStorage.setItem('token', data.token);
+      setAccessToken(data.token);
       localStorage.setItem('role', data.role);
       localStorage.setItem('mobile', data.mobile);
       localStorage.setItem('language', data.language);

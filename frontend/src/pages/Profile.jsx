@@ -19,12 +19,18 @@ const Profile = () => {
   const mobile = localStorage.getItem('mobile');
   const role = localStorage.getItem('role');
 
-  const handleLogout = () => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('role');
-    localStorage.removeItem('mobile');
-    localStorage.removeItem('username');
-    navigate('/login');
+  const handleLogout = async () => {
+    try {
+      await sln.post('/auth/logout', null, { headers: { 'X-Auth-Refresh': '1' } });
+    } catch (error) {
+      console.error('Failed to revoke refresh token during logout:', error);
+    } finally {
+      localStorage.removeItem('token');
+      localStorage.removeItem('role');
+      localStorage.removeItem('mobile');
+      localStorage.removeItem('username');
+      navigate('/login');
+    }
   };
 
   useEffect(() => {

@@ -1,12 +1,53 @@
 /**
+ * Parses a date value, including legacy dd/mm/yyyy strings, without changing its calendar day.
+ * @param {string|Date} dateParam
+ * @returns {Date|null}
+ */
+const parseDateParam = (dateParam) => {
+  if (!dateParam) return null;
+
+  if (dateParam instanceof Date) {
+    return Number.isNaN(dateParam.getTime()) ? null : dateParam;
+  }
+
+  if (typeof dateParam !== 'string') return null;
+
+  const displayMatch = dateParam.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+  if (displayMatch) {
+    const [, day, month, year] = displayMatch;
+    return createValidatedUtcDate(Number(year), Number(month), Number(day));
+  }
+
+  const dateOnlyMatch = dateParam.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (dateOnlyMatch) {
+    const [, year, month, day] = dateOnlyMatch;
+    return createValidatedUtcDate(Number(year), Number(month), Number(day));
+  }
+
+  const date = new Date(dateParam);
+  return Number.isNaN(date.getTime()) ? null : date;
+};
+
+const createValidatedUtcDate = (year, month, day) => {
+  const date = new Date(Date.UTC(year, month - 1, day));
+  if (
+    date.getUTCFullYear() !== year ||
+    date.getUTCMonth() !== month - 1 ||
+    date.getUTCDate() !== day
+  ) {
+    return null;
+  }
+  return date;
+};
+
+/**
  * Formats a date string or Date object to dd/mm/yyyy
  * @param {string|Date} dateParam 
  * @returns {string}
  */
 export const formatDate = (dateParam) => {
-  if (!dateParam) return '-';
-  const date = new Date(dateParam);
-  if (isNaN(date.getTime())) return '-';
+  const date = parseDateParam(dateParam);
+  if (!date) return '-';
 
   // Use UTC accessors so a UTC-midnight date like "2026-04-15T00:00:00Z"
   // always renders as 15/04/2026 regardless of the viewer's timezone (e.g. IST +5:30)
@@ -23,9 +64,8 @@ export const formatDate = (dateParam) => {
  * @returns {string}
  */
 export const toInputDate = (dateParam) => {
-  if (!dateParam) return '';
-  const date = new Date(dateParam);
-  if (isNaN(date.getTime())) return '';
+  const date = parseDateParam(dateParam);
+  if (!date) return '';
   return date.toISOString().split('T')[0];
 };
 
@@ -35,9 +75,8 @@ export const toInputDate = (dateParam) => {
  * @returns {string}  e.g. "15/04/2026"
  */
 export const toDisplayInputDate = (dateParam) => {
-  if (!dateParam) return '';
-  const date = new Date(dateParam);
-  if (isNaN(date.getTime())) return '';
+  const date = parseDateParam(dateParam);
+  if (!date) return '';
   const day   = String(date.getUTCDate()).padStart(2, '0');
   const month = String(date.getUTCMonth() + 1).padStart(2, '0');
   const year  = date.getUTCFullYear();
@@ -52,11 +91,10 @@ export const toDisplayInputDate = (dateParam) => {
  */
 export const parseDisplayDate = (ddmmyyyy) => {
   if (!ddmmyyyy) return '';
-  const parts = ddmmyyyy.split('/');
-  if (parts.length !== 3) return '';
-  const [dd, mm, yyyy] = parts;
-  if (!dd || !mm || !yyyy || yyyy.length !== 4) return '';
-  const iso = `${yyyy}-${mm}-${dd}`;
-  const date = new Date(iso);
-  return isNaN(date.getTime()) ? '' : iso;
+  const match = ddmmyyyy.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+  if (!match) return '';
+  const [, day, month, year] = match;
+  return createValidatedUtcDate(Number(year), Number(month), Number(day))
+    ? `${year}-${month}-${day}`
+    : '';
 };

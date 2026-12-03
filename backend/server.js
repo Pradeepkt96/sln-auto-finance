@@ -8,7 +8,21 @@ dotenv.config();
 const app = express();
 
 // Middleware
-app.use(cors());
+const configuredOrigins = (process.env.CORS_ORIGINS || process.env.FRONTEND_URL || '')
+  .split(',')
+  .map((origin) => origin.trim().replace(/\/$/, ''))
+  .filter(Boolean);
+const allowedOrigins = new Set([
+  'http://localhost:5173',
+  'http://127.0.0.1:5173',
+  ...configuredOrigins,
+]);
+
+app.use(cors({
+  origin: (origin, callback) => callback(null, !origin || allowedOrigins.has(origin)),
+  credentials: true,
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-Auth-Refresh'],
+}));
 app.use(express.json());
 
 // Routes

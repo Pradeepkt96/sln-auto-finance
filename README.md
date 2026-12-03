@@ -47,7 +47,11 @@ Create a `.env` file inside the `backend` directory with the following variables
 PORT=5000
 MONGO_URI=mongodb://127.0.0.1:27018/sln_auto_finance
 JWT_SECRET=your_jwt_secret_key_here
+CORS_ORIGINS=https://your-frontend-domain.example
 ```
+
+Access tokens expire after 15 minutes. A rotating refresh token is stored in an HttpOnly cookie and expires after 7 days. In production, set `CORS_ORIGINS` to the exact frontend origin (or comma-separated origins) so the browser can send the refresh cookie.
+Previously issued 30-day access tokens are rejected, so users must sign in once after deployment to establish the refresh-token session.
 
 Stop the existing backend, back up the database, and check/convert existing HP numbers before starting the upgraded backend:
 ```bash

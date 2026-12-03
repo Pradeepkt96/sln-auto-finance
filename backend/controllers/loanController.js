@@ -173,8 +173,18 @@ const getLoans = async (req, res) => {
     }
 
     const pipeline = [{ $match: query }];
+    const pipelineSortField = sortField === 'hpNumber' ? 'hpNumberSort' : sortField;
+    if (sortField === 'hpNumber') {
+      pipeline.push({
+        $addFields: {
+          hpNumberSort: {
+            $convert: { input: '$hpNumber', to: 'long', onError: null, onNull: null },
+          },
+        },
+      });
+    }
     if (!requiresJoinedFields) {
-      pipeline.push({ $sort: { [sortField]: sortDirection, _id: 1 } });
+      pipeline.push({ $sort: { [pipelineSortField]: sortDirection, _id: 1 } });
       if (shouldPaginate) {
         pipeline.push({ $skip: skip }, { $limit: effectivePageSize });
       }
@@ -196,7 +206,7 @@ const getLoans = async (req, res) => {
     if (hpaDateMatch) pipeline.push({ $match: hpaDateMatch });
 
     if (requiresJoinedFields) {
-      pipeline.push({ $sort: { [sortField]: sortDirection, _id: 1 } });
+      pipeline.push({ $sort: { [pipelineSortField]: sortDirection, _id: 1 } });
     }
     if (shouldPaginate && requiresJoinedFields) {
       pipeline.push(
@@ -232,7 +242,7 @@ const getLoans = async (req, res) => {
           hasActiveReloan: { $gt: [{ $size: '$activeReloanChildren' }, 0] },
         },
       },
-      { $project: { hpaDateDisplay: 0, activeReloanChildren: 0 } }
+      { $project: { hpaDateDisplay: 0, activeReloanChildren: 0, hpNumberSort: 0 } }
     );
 
     const loans = await Loan.aggregate(pipeline).collation({ locale: 'en_US', numericOrdering: true });

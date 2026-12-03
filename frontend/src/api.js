@@ -2,7 +2,73 @@ import axios from 'axios';
 
 const sln = axios.create({
   baseURL: (import.meta.env.VITE_API_URL || 'http://localhost:5000').replace(/\/api\/?$/, '').replace(/\/$/, ''),
+  withCredentials: true,
 });
+
+const clearLocalSession = () => {
+  clearTimeout(refreshTimer);
+  refreshTimer = null;
+  ['token', 'role', 'mobile', 'username'].forEach((key) => localStorage.removeItem(key));
+};
+
+let refreshPromise = null;
+let refreshTimer = null;
+
+const getTokenExpiry = (token) => {
+  try {
+    const payload = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    const paddedPayload = payload.padEnd(Math.ceil(payload.length / 4) * 4, '=');
+    const { exp } = JSON.parse(window.atob(paddedPayload));
+    return Number.isFinite(exp) ? exp * 1000 : null;
+  } catch {
+    return null;
+  }
+};
+
+const scheduleRefresh = (token) => {
+  clearTimeout(refreshTimer);
+  const expiresAt = getTokenExpiry(token);
+  if (!expiresAt) return;
+
+  const delay = Math.max(0, expiresAt - Date.now() - 60 * 1000);
+  refreshTimer = setTimeout(() => {
+    if (localStorage.getItem('token') !== token) return;
+    refreshAccessToken().catch((error) => {
+      console.error('Automatic token refresh failed:', error);
+    });
+  }, delay);
+};
+
+export const setAccessToken = (token) => {
+  localStorage.setItem('token', token);
+  scheduleRefresh(token);
+};
+
+const refreshAccessToken = () => {
+  if (!refreshPromise) {
+    refreshPromise = sln.post('/auth/refresh', null, {
+      headers: { 'X-Auth-Refresh': '1' },
+    })
+      .then(({ data }) => {
+        if (typeof data.token !== 'string') {
+          throw new Error('Refresh response did not include an access token');
+        }
+        setAccessToken(data.token);
+        return data.token;
+      })
+      .catch((refreshError) => {
+        clearLocalSession();
+        if (window.location.pathname !== '/login') window.location.assign('/login');
+        throw refreshError;
+      })
+      .finally(() => {
+        refreshPromise = null;
+      });
+  }
+  return refreshPromise;
+};
+
+scheduleRefresh(localStorage.getItem('token'));
 
 // Configure request interceptor to append Authorization token
 sln.interceptors.request.use(
@@ -14,6 +80,28 @@ sln.interceptors.request.use(
     return config;
   },
   (error) => Promise.reject(error)
+);
+
+// Refresh the access token once when concurrent requests receive an expired-token response.
+sln.interceptors.response.use(
+  (response) => response,
+  async (error) => {
+    const originalRequest = error.config;
+    const isAuthEndpoint = /\/auth\/(login|verify-register|refresh|logout)(?:$|\?)/.test(originalRequest?.url || '');
+    if (error.response?.status !== 401 || !originalRequest || originalRequest._retry || isAuthEndpoint) {
+      return Promise.reject(error);
+    }
+
+    originalRequest._retry = true;
+    try {
+      const token = await refreshAccessToken();
+      originalRequest.headers = originalRequest.headers || {};
+      originalRequest.headers.Authorization = `Bearer ${token}`;
+      return sln(originalRequest);
+    } catch (refreshError) {
+      return Promise.reject(refreshError);
+    }
+  }
 );
 
 export default sln;
