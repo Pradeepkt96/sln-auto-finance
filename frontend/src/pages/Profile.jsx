@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { User, Lock, LogOut, Phone, Shield, Save, Edit2, MessageSquareText, RefreshCw } from 'lucide-react';
-import sln from '../api';
+import sln from '../slnApiClient';
 import { toast } from '../utils/toast';
 
 const Profile = () => {

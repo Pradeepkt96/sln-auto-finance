@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowDown, ArrowUp, ArrowUpDown, Edit2, Plus, Search, Trash2, X } from 'lucide-react';
-import sln from '../api';
+import sln from '../slnApiClient';
 import PasswordStrength from '../components/PasswordStrength';
 import { getPasswordStrength } from '../utils/passwordStrength';
 import { toast } from '../utils/toast';

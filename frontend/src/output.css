@@ -1049,6 +1049,10 @@ select.input-field{
   min-height: 16rem;
 }
 
+.min-h-\[50vh\]{
+  min-height: 50vh;
+}
+
 .min-h-\[60vh\]{
   min-height: 60vh;
 }

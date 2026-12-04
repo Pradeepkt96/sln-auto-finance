@@ -13,6 +13,7 @@ const clearLocalSession = () => {
 
 let refreshPromise = null;
 let refreshTimer = null;
+let sessionRestorePromise = null;
 
 const getTokenExpiry = (token) => {
   try {
@@ -40,8 +41,37 @@ const scheduleRefresh = (token) => {
 };
 
 export const setAccessToken = (token) => {
+  const expiresAt = getTokenExpiry(token);
+  if (!expiresAt || expiresAt <= Date.now()) {
+    throw new Error('Access token is missing, invalid, or expired');
+  }
   localStorage.setItem('token', token);
   scheduleRefresh(token);
+};
+
+export const hasValidAccessToken = () => {
+  const expiresAt = getTokenExpiry(localStorage.getItem('token') || '');
+  return expiresAt !== null && expiresAt > Date.now();
+};
+
+export const restoreSession = () => {
+  if (!sessionRestorePromise) {
+    sessionRestorePromise = sln.get('/auth/me')
+      .then(({ data }) => {
+        if (typeof data.role !== 'string' || typeof data.mobile !== 'string') {
+          throw new Error('Session response did not include user details');
+        }
+        localStorage.setItem('role', data.role);
+        localStorage.setItem('mobile', data.mobile);
+        if (data.username) localStorage.setItem('username', data.username);
+        if (data.language) localStorage.setItem('language', data.language);
+        return data;
+      })
+      .finally(() => {
+        sessionRestorePromise = null;
+      });
+  }
+  return sessionRestorePromise;
 };
 
 const refreshAccessToken = () => {

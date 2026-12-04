@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import sln from '../api';
+import sln from '../slnApiClient';
 import { 
   Briefcase, 
   IndianRupee, 

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, Link } from 'react-router-dom';
-import sln, { setAccessToken } from '../api';
+import sln, { setAccessToken } from '../slnApiClient';
 import { UserPlus, Phone, Lock, Hash, Eye, EyeOff, User } from 'lucide-react';
 import PasswordStrength from '../components/PasswordStrength';
 import { getPasswordStrength } from '../utils/passwordStrength';

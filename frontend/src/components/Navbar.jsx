@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { Globe, Menu, X, Calculator, Users, UserRound, FileText, LayoutDashboard, Lock, UserCircle } from 'lucide-react';
 import { useState } from 'react';
-import sln from '../api';
+import sln from '../slnApiClient';
 
 const Navbar = () => {
   const { t, i18n } = useTranslation();

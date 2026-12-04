@@ -53,6 +53,10 @@ CORS_ORIGINS=https://your-frontend-domain.example
 Access tokens expire after 15 minutes. A rotating refresh token is stored in an HttpOnly cookie and expires after 7 days. In production, set `CORS_ORIGINS` to the exact frontend origin (or comma-separated origins) so the browser can send the refresh cookie.
 Previously issued 30-day access tokens are rejected, so users must sign in once after deployment to establish the refresh-token session.
 
+For mobile browser testing on the same Wi-Fi, `localhost` points to the phone, not the development computer. Set `VITE_API_URL` in `frontend/.env` to the backend's reachable LAN address (for example, `http://192.168.1.20:5000`) and set backend `CORS_ORIGINS` to the frontend's exact LAN origin (for example, `http://192.168.1.20:5173`). Rebuild/restart the frontend after changing its environment. In production, use the HTTPS backend URL for `VITE_API_URL`; the refresh cookie requires credentials-enabled CORS and HTTPS.
+
+The frontend persists the short-lived access token and non-secret profile details in browser local storage, and the backend keeps the rotating refresh token in an HttpOnly cookie. Protected routes restore a missing or expired access token through that cookie. Do not copy refresh tokens into session storage, JavaScript-readable cookies, or Cache Storage; Cache Storage is for HTTP responses, not credentials.
+
 Stop the existing backend, back up the database, and check/convert existing HP numbers before starting the upgraded backend:
 ```bash
 node scripts/migrate-hp-numbers.js

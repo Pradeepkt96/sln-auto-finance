@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import sln from '../api';
+import sln from '../slnApiClient';
 import { toast } from '../utils/toast';
 import { formatDate, toDisplayInputDate, parseDisplayDate } from '../utils/dateUtils';
 import {

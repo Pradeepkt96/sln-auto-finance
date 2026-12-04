@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import sln from '../api';
+import sln from '../slnApiClient';
 import { transliterateTamilName } from '../utils/tamilTransliteration';
 import { toast } from '../utils/toast';
 import { 

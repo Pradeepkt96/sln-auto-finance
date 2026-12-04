@@ -10,6 +10,7 @@ import {
   MapPin,
   PhoneCall,
   ShieldCheck,
+  Store,
 } from 'lucide-react';
 
 const location = 'https://www.google.com/maps/place/Sri+Lakshmi+Narayana+Auto+Finance/@12.5194018,78.2225011,19z/data=!3m1!4b1!4m6!3m5!1s0x3bac35fdccd709b7:0xfce98d7304bebd99!8m2!3d12.5194018!4d78.2231448!16s%2Fg%2F11nqxnt___?entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D';
@@ -41,6 +42,7 @@ const Landing = () => {
 
           <nav className="hidden items-center gap-8 text-sm font-medium text-slate-600 md:flex" aria-label={t('landingMainNavigation')}>
             <a className="transition hover:text-emerald-800" href="#about">{t('landingAboutLink')}</a>
+            <a className="transition hover:text-emerald-800" href="#dealerships">{t('landingDealershipsLink')}</a>
             <a className="transition hover:text-emerald-800" href="#locations">{t('landingLocationsLink')}</a>
           </nav>
 
@@ -156,6 +158,26 @@ const Landing = () => {
                 <h3 className="mt-5 text-lg font-semibold text-[#1e342b]">{t('landingPersonalTitle')}</h3>
                 <p className="mt-2 text-sm leading-6 text-slate-600">{t('landingPersonalDescription')}</p>
               </article>
+            </div>
+          </div>
+        </section>
+
+        <section id="dealerships" className="border-y border-[#e9e5dc] bg-[#f2f0e9]">
+          <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-20">
+            <div className="max-w-2xl">
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#47765c]">{t('landingDealershipsEyebrow')}</p>
+              <h2 className="mt-3 font-serif text-4xl tracking-tight text-[#182b25] sm:text-5xl">{t('landingDealershipsTitle')}</h2>
+              <p className="mt-4 leading-7 text-slate-600">{t('landingDealershipsDescription')}</p>
+            </div>
+            <div className="mt-8 grid gap-4 sm:grid-cols-2">
+              {['MSS', 'Vediyappan Consulting'].map((dealership) => (
+                <article key={dealership} className="flex items-center gap-4 rounded-2xl border border-white/80 bg-white/75 p-6 shadow-sm sm:p-7">
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#e8efe8] text-[#47765c]">
+                    <Store size={22} />
+                  </span>
+                  <h3 className="text-lg font-semibold text-[#1e342b]">{dealership}</h3>
+                </article>
+              ))}
             </div>
           </div>
         </section>
