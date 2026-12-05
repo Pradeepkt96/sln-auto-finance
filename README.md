@@ -50,6 +50,16 @@ JWT_SECRET=your_jwt_secret_key_here
 CORS_ORIGINS=https://your-frontend-domain.example
 ```
 
+The deployed frontend and backend use these origins:
+```env
+# frontend/.env.production
+VITE_API_URL=https://sln-auto-finance.onrender.com
+
+# backend hosting environment
+CORS_ORIGINS=https://sln-auto-finance.vercel.app
+NODE_ENV=production
+```
+
 Access tokens expire after 15 minutes. A rotating refresh token is stored in an HttpOnly cookie and expires after 7 days. In production, set `CORS_ORIGINS` to the exact frontend origin (or comma-separated origins) so the browser can send the refresh cookie.
 Previously issued 30-day access tokens are rejected, so users must sign in once after deployment to establish the refresh-token session.
 
