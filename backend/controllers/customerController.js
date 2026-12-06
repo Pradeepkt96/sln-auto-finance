@@ -7,6 +7,7 @@ const {
   normalizeCustomerName,
   validateFatherName,
 } = require('../utils/customerName');
+const { LOCATION_FIELDS, normalizeCustomerLocation } = require('../utils/customerLocation');
 
 // @desc    Get all customers (with optional search/filter/sort)
 // @route   GET /customerDetails
@@ -67,6 +68,9 @@ const getCustomers = async (req, res) => {
           { fatherName: { $regex: term, $options: 'i' } },
           { mobile: { $regex: term, $options: 'i' } },
           { address: { $regex: term, $options: 'i' } },
+          ...LOCATION_FIELDS.map((field) => ({
+            [`location.${field}`]: { $regex: term, $options: 'i' },
+          })),
         ],
       };
       query = Object.keys(query).length
@@ -238,6 +242,13 @@ const createCustomer = async (req, res) => {
   const relationType = req.body.relationType || 'S/O';
   const normalizedName = normalizeCustomerName(req.body);
   const normalizedSubRole = subRole === 'hirer' ? 'vehicle_owner' : subRole || 'vehicle_owner';
+  let location;
+
+  try {
+    location = normalizeCustomerLocation(req.body.location);
+  } catch (error) {
+    return res.status(400).json({ message: error.message });
+  }
 
   if (!['vehicle_owner', 'guarantor'].includes(normalizedSubRole)) {
     return res.status(400).json({ message: 'Invalid customer sub-role' });
@@ -278,6 +289,7 @@ const createCustomer = async (req, res) => {
       mobile,
       altMobile,
       address,
+      location,
       subRole: normalizedSubRole,
       createdBy: req.user._id,
     });
@@ -302,6 +314,13 @@ const updateCustomer = async (req, res) => {
       ...normalizedName,
       name: getCustomerDisplayName(normalizedName),
     };
+    if (req.body.location !== undefined) {
+      try {
+        update.location = normalizeCustomerLocation(req.body.location);
+      } catch (error) {
+        return res.status(400).json({ message: error.message });
+      }
+    }
 
     if (update.subRole === 'hirer') update.subRole = 'vehicle_owner';
 

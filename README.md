@@ -6,6 +6,7 @@ A full-stack, comprehensive web application built to manage auto finance operati
 
 - **Authentication System**: Secure login and admin dashboard access.
 - **Customer Management**: Add and track customers with complete information including Indian 10-digit mobile number and vehicle number (e.g., TN24BB3313) validation.
+- **Structured Customer Locations**: Store and search state, district, taluk/mandal, firka, revenue village, village panchayat, habitation, and street/locality alongside existing address text. The form suggests location values already used by customers; verify official LGD/TNGIS names before relying on them because this project does not ship official location master data.
 - **Loan Management**: Create loans for customers, track loan amounts, interest rates, and automatically calculate or manually edit EMIs.
 - **Loan Tracking**: Advanced loan tracking with `Active`, `Closed`, and `Default` statuses along with responsive inline status updates.
 - **Search & Filtering**: Real-time searching, sorting, and filtering capabilities on both the Customers and Loans dashboards.

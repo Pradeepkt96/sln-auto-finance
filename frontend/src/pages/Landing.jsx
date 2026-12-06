@@ -17,6 +17,7 @@ const location = 'https://www.google.com/maps/place/Sri+Lakshmi+Narayana+Auto+Fi
 
 const Landing = () => {
   const { t, i18n } = useTranslation();
+  const isTamil = i18n.resolvedLanguage?.startsWith('ta');
 
   const toggleLanguage = () => {
     const newLanguage = i18n.language === 'en' ? 'ta' : 'en';
@@ -25,7 +26,10 @@ const Landing = () => {
   };
 
   return (
-    <div className="min-h-screen overflow-hidden bg-[#faf9f6] text-slate-900">
+    <div
+      lang={isTamil ? 'ta' : 'en'}
+      className={`landing-page min-h-screen overflow-hidden bg-[#faf9f6] text-slate-900${isTamil ? ' landing-page-tamil' : ''}`}
+    >
       <header className="relative z-10 border-b border-slate-200/70 bg-[#faf9f6]/95">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8">
           <a href="#home" className="flex items-center gap-3" aria-label={t('appName')}>

@@ -91,7 +91,9 @@ export const toDisplayInputDate = (dateParam) => {
  */
 export const parseDisplayDate = (ddmmyyyy) => {
   if (!ddmmyyyy) return '';
-  const match = ddmmyyyy.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+  const displayMatch = ddmmyyyy.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+  const compactMatch = ddmmyyyy.match(/^(\d{2})(\d{2})(\d{4})$/);
+  const match = displayMatch || compactMatch;
   if (!match) return '';
   const [, day, month, year] = match;
   return createValidatedUtcDate(Number(year), Number(month), Number(day))

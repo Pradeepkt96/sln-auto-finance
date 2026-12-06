@@ -472,15 +472,16 @@ const Loans = () => {
     if (errors.vehicleNumber) setErrors(p => ({ ...p, vehicleNumber: '' }));
   };
 
-  // Auto-insert slashes to keep dd/mm/yyyy format as the user types
   const handleHpaDateChange = (e) => {
-    let raw = e.target.value.replace(/[^0-9]/g, ''); // digits only
-    if (raw.length > 8) raw = raw.slice(0, 8);
-    let formatted = raw;
-    if (raw.length > 4) formatted = raw.slice(0, 2) + '/' + raw.slice(2, 4) + '/' + raw.slice(4);
-    else if (raw.length > 2) formatted = raw.slice(0, 2) + '/' + raw.slice(2);
-    setHpaDate(formatted);
+    setHpaDate(e.target.value.replace(/[^\d/]/g, '').slice(0, 10));
     if (errors.hpaDate) setErrors(p => ({ ...p, hpaDate: '' }));
+  };
+
+  const normalizeHpaDateInput = () => {
+    const digits = hpaDate.replace(/\D/g, '');
+    if (/^\d{8}$/.test(digits)) {
+      setHpaDate(`${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`);
+    }
   };
 
   // Auto-insert slashes for mm/yyyy
@@ -731,11 +732,13 @@ const Loans = () => {
                       className={`input-field py-2 font-mono tracking-wider flex-1 ${errors.hpaDate ? 'border-red-400 focus:ring-red-300' : ''}`}
                       value={hpaDate}
                       onChange={handleHpaDateChange}
+                      onBlur={normalizeHpaDateInput}
                     />
                     {/* Hidden native date picker triggered by calendar icon */}
                     <input
                       type="date"
                       ref={hpaDatePickerRef}
+                      value={parseDisplayDate(hpaDate)}
                       style={{ position: 'absolute', opacity: 0, pointerEvents: 'none', width: 1, height: 1 }}
                       tabIndex={-1}
                       onChange={(e) => {

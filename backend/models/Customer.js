@@ -41,6 +41,15 @@ const customerSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
+    location: {
+      state: { type: String, trim: true, maxlength: 120 },
+      district: { type: String, trim: true, maxlength: 120 },
+      taluk: { type: String, trim: true, maxlength: 120 },
+      revenueVillage: { type: String, trim: true, maxlength: 120 },
+      villagePanchayat: { type: String, trim: true, maxlength: 120 },
+      landmark: { type: String, trim: true, maxlength: 160 },
+      streetLocality: { type: String, trim: true, maxlength: 160 },
+    },
     subRole: {
       type: String,
       enum: ['vehicle_owner', 'guarantor'],

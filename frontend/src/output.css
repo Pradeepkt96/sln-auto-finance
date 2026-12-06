@@ -2661,6 +2661,82 @@ select.input-field{
   transition-duration: 300ms;
 }
 
+.landing-page-tamil [class~="text-xs"] {
+  font-size: 0.675rem;
+}
+
+.landing-page-tamil [class~="text-sm"] {
+  font-size: 0.7875rem;
+}
+
+.landing-page-tamil [class~="text-base"] {
+  font-size: 0.9rem;
+}
+
+.landing-page-tamil [class~="text-lg"] {
+  font-size: 1.0125rem;
+}
+
+.landing-page-tamil [class~="text-xl"] {
+  font-size: 1.125rem;
+}
+
+.landing-page-tamil [class~="text-2xl"] {
+  font-size: 1.35rem;
+}
+
+.landing-page-tamil [class~="text-3xl"] {
+  font-size: 1.6875rem;
+}
+
+.landing-page-tamil [class~="text-4xl"] {
+  font-size: 2.025rem;
+}
+
+.landing-page-tamil [class~="text-5xl"] {
+  font-size: 2.7rem;
+}
+
+.landing-page-tamil [class~="text-6xl"] {
+  font-size: 3.375rem;
+}
+
+.landing-page-tamil h1 {
+  font-size: 2.52rem;
+}
+
+@media (min-width: 640px) {
+  .landing-page-tamil [class~="sm:text-base"] {
+    font-size: 0.9rem;
+  }
+
+  .landing-page-tamil [class~="sm:text-lg"] {
+    font-size: 1.0125rem;
+  }
+
+  .landing-page-tamil [class~="sm:text-4xl"] {
+    font-size: 2.025rem;
+  }
+
+  .landing-page-tamil [class~="sm:text-5xl"] {
+    font-size: 2.7rem;
+  }
+
+  .landing-page-tamil [class~="sm:text-6xl"] {
+    font-size: 3.375rem;
+  }
+
+  .landing-page-tamil h1 {
+    font-size: 3.375rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .landing-page-tamil h1 {
+    font-size: 3.825rem;
+  }
+}
+
 /* Print Styles */
 
 @media print {

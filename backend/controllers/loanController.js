@@ -8,6 +8,7 @@ const {
   getPaymentFinancialValidationError,
   derivePaymentStatus,
 } = require('../utils/loanValidation');
+const { LOCATION_FIELDS } = require('../utils/customerLocation');
 
 const validateGuarantor = async (guarantorReference, customerReference) => {
   if (!guarantorReference) return;
@@ -72,6 +73,9 @@ const getLoans = async (req, res) => {
             { 'customerReference.fatherName': { $regex: customer.trim(), $options: 'i' } },
             { 'customerReference.mobile': { $regex: customer.trim(), $options: 'i' } },
             { 'customerReference.address': { $regex: customer.trim(), $options: 'i' } },
+            ...LOCATION_FIELDS.map((field) => ({
+              [`customerReference.location.${field}`]: { $regex: customer.trim(), $options: 'i' },
+            })),
           ],
         }
       : null;
@@ -104,6 +108,7 @@ const getLoans = async (req, res) => {
                 fatherName: 1,
                 mobile: 1,
                 address: 1,
+                location: 1,
                 photoUrl: 1,
               },
             },

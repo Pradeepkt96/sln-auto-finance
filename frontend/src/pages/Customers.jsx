@@ -3,6 +3,13 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import sln from '../slnApiClient';
 import { transliterateTamilName } from '../utils/tamilTransliteration';
+import {
+  getEditableLocationSuggestions,
+  getOfficialLocationOptions,
+  hasLocationParents,
+  LOCATION_FIELD_PARENTS,
+  updateLocationFieldValue,
+} from '../utils/administrativeLocationOptions';
 import { toast } from '../utils/toast';
 import { 
   PlusCircle, 
@@ -21,6 +28,15 @@ import {
 
 // Validation helpers
 const MOBILE_REGEX = /^[6-9]\d{9}$/;
+const LOCATION_FIELDS = [
+  ['state', 'locationState'],
+  ['district', 'locationDistrict'],
+  ['taluk', 'locationTaluk'],
+  ['revenueVillage', 'locationRevenueVillage'],
+  ['villagePanchayat', 'locationVillagePanchayat'],
+  ['landmark', 'locationLandmark'],
+  ['streetLocality', 'locationStreetLocality'],
+];
 
 const validateMobile = (val) => {
   if (!val) return 'Mobile number is required';
@@ -40,6 +56,8 @@ const Customers = () => {
   const { t } = useTranslation();
   const [customers, setCustomers] = useState([]);
   const [customerDirectory, setCustomerDirectory] = useState([]);
+  const [administrativeLocations, setAdministrativeLocations] = useState(null);
+  const [administrativeLocationsError, setAdministrativeLocationsError] = useState(false);
   const [loading, setLoading] = useState(true);
   const customerFetchId = useRef(0);
   const [showForm, setShowForm] = useState(false);
@@ -68,6 +86,10 @@ const Customers = () => {
   const [mobile, setMobile] = useState('');
   const [altMobile, setAltMobile] = useState('');
   const [address, setAddress] = useState('');
+  const [location, setLocation] = useState({});
+  const updateLocationField = (field, value) => setLocation((current) => (
+    updateLocationFieldValue(current, field, value, LOCATION_FIELDS)
+  ));
   const [subRole, setSubRole] = useState('vehicle_owner');
   const [photoFile, setPhotoFile] = useState(null);
   const [photoPreview, setPhotoPreview] = useState('');
@@ -154,6 +176,24 @@ const Customers = () => {
     fetchCustomerDirectory();
   }, [fetchCustomerDirectory]);
 
+  useEffect(() => {
+    if (!showForm || administrativeLocations || administrativeLocationsError) return undefined;
+
+    let active = true;
+    import('../data/administrativeLocations.json')
+      .then(({ default: directory }) => {
+        if (active) setAdministrativeLocations(directory);
+      })
+      .catch((error) => {
+        console.error('Failed to load official administrative locations', error);
+        if (active) setAdministrativeLocationsError(true);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [showForm, administrativeLocations, administrativeLocationsError]);
+
   const handleSortToggle = (field) => {
     if (sortBy === field) {
       setSortOrder(prev => (prev === 'asc' ? 'desc' : 'asc'));
@@ -198,6 +238,7 @@ const Customers = () => {
         mobile,
         altMobile,
         address,
+        location,
         subRole,
       };
       if (editingId) {
@@ -266,6 +307,7 @@ const Customers = () => {
     setMobile(customer.mobile);
     setAltMobile(customer.altMobile || '');
     setAddress(customer.address);
+    setLocation(customer.location || {});
     setSubRole(customer.subRole === 'guarantor' ? 'guarantor' : 'vehicle_owner');
     setPhotoPreview(customer.photoUrl || '');
     setShowNameSuggestions(false);
@@ -284,6 +326,7 @@ const Customers = () => {
     setMobile('');
     setAltMobile('');
     setAddress('');
+    setLocation({});
     setSubRole('vehicle_owner');
     setPhotoFile(null);
     setPhotoPreview('');
@@ -494,6 +537,81 @@ const Customers = () => {
               <FieldError msg={errors.address} />
             </div>
 
+            <fieldset className="rounded-lg border border-slate-200 p-4 md:col-span-3">
+              <legend className="px-1 text-sm font-semibold text-slate-700">{t('locationHierarchy')}</legend>
+              <p className="mb-3 text-xs leading-5 text-slate-500">{t('locationHierarchyHelp')}</p>
+              {administrativeLocationsError && (
+                <p className="mb-3 text-xs text-red-600">{t('locationDirectoryLoadFailed')}</p>
+              )}
+              <div className="grid gap-3 sm:grid-cols-2">
+                {LOCATION_FIELDS.map(([field, labelKey]) => {
+                  const parentFields = LOCATION_FIELD_PARENTS[field] || [];
+                  const officialOptions = getOfficialLocationOptions(administrativeLocations, field, location);
+                  const selectedOfficialName = officialOptions.find((name) => (
+                    name.localeCompare(location[field] || '', 'en', { sensitivity: 'base' }) === 0
+                  ));
+                  const suggestions = getEditableLocationSuggestions(
+                    administrativeLocations,
+                    field,
+                    customerDirectory,
+                    location,
+                    parentFields
+                  );
+                  const listId = `location-${field}`;
+                  const directoryOnlyField = ['state', 'district', 'taluk'].includes(field);
+                  const parentsSelected = hasLocationParents(field, location);
+                  const selectPlaceholderKey = {
+                    state: 'locationSelectState',
+                    district: 'locationSelectDistrict',
+                    taluk: 'locationSelectTaluk',
+                  }[field] || 'locationChooseOfficial';
+
+                  return (
+                    <label key={field} className="block text-sm font-medium text-slate-700">
+                      {t(labelKey)}
+                      {(officialOptions.length > 0 || directoryOnlyField) && (
+                        <select
+                          className="input-field mt-1 bg-white py-2"
+                          value={selectedOfficialName || ''}
+                          disabled={!parentsSelected || (directoryOnlyField && officialOptions.length === 0)}
+                          onChange={(event) => updateLocationField(field, event.target.value)}
+                        >
+                          <option value="">{t(selectPlaceholderKey)}</option>
+                          {officialOptions.map((option) => (
+                            <option key={option} value={option}>{option}</option>
+                          ))}
+                        </select>
+                      )}
+                      {!directoryOnlyField && (
+                        <>
+                          <input
+                            type="text"
+                            list={listId}
+                            maxLength={field === 'streetLocality' || field === 'landmark' ? 160 : 120}
+                            className={`input-field py-2 ${officialOptions.length > 0 ? 'mt-2' : 'mt-1'}`}
+                            value={location[field] || ''}
+                            disabled={!parentsSelected || Boolean(selectedOfficialName)}
+                            placeholder={selectedOfficialName ? t('locationOfficialLocked') : t('locationEnterCustom')}
+                            onChange={(event) => updateLocationField(field, event.target.value)}
+                          />
+                          <datalist id={listId}>
+                            {suggestions.map((suggestion) => (
+                              <option key={suggestion} value={suggestion} />
+                            ))}
+                          </datalist>
+                        </>
+                      )}
+                      {!directoryOnlyField && officialOptions.length > 0 && (
+                        <span className="mt-1 block text-xs font-normal text-slate-500">
+                          {selectedOfficialName ? t('locationOfficialLocked') : t('locationCustomAllowed')}
+                        </span>
+                      )}
+                    </label>
+                  );
+                })}
+              </div>
+            </fieldset>
+
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1">{t('customerSubRole')}</label>
               <select
@@ -689,6 +807,17 @@ const Customers = () => {
                       {customer.address && (
                         <div className="text-xs text-slate-400 mt-0.5 truncate" title={transliterateTamilName(customer.address)}>
                           {transliterateTamilName(customer.address)}
+                        </div>
+                      )}
+                      {customer.location && LOCATION_FIELDS.some(([field]) => customer.location[field]) && (
+                        <div className="mt-1 truncate text-xs text-slate-500" title={LOCATION_FIELDS
+                          .map(([field]) => customer.location[field])
+                          .filter(Boolean)
+                          .join(', ')}>
+                          {LOCATION_FIELDS
+                            .map(([field]) => customer.location[field])
+                            .filter(Boolean)
+                            .join(', ')}
                         </div>
                       )}
                     </td>
